@@ -18,7 +18,7 @@ print("highest first-token weight, layers 1 to 4:", f"{first[:4].max():.2f}")
 print("highest first-token weight, layers 5 to 32:", f"{first[4:].max():.2f}")
 
 # The even spread, averaged as open-model-heads averages it: a position's weight 1 / k on each of its k tokens.
-smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json")
+smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json").compile()   # compile() gives the tokenizer that encodes
 end = transformer.load()[1].index(transformer.END)      # [1] is the vocabulary: load() returns weights, vocabulary, manifest
 rows = load_products("validation").head(500)            # the first 500 validation products, the ones product_texts reads
 # The same products as product_texts, with their names and descriptions, filtered the same way. Each text is a name, a newline

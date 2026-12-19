@@ -18,7 +18,7 @@ print("average weight on the first token, layers 5 to 32:", f"{first[4:].mean():
 print("heads with more than half their weight on the first token:", int((first > 0.5).sum()))
 
 # An even spread, averaged the same way: each position i shares its weight equally among the i + 1 tokens it sees.
-smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json")
+smollm2 = Tokenizer.from_file("data/smollm2-tokenizer/tokenizer.json").compile()   # compile() gives the tokenizer that encodes
 end = transformer.load()[1].index(transformer.END)      # [1] is the vocabulary: load() returns weights, vocabulary, manifest
 rows = load_products("validation").head(500)            # the first 500 validation products, the ones product_texts reads
 # The same products as product_texts, with their names and descriptions, filtered the same way. Each text is a name, a newline
