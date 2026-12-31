@@ -10,6 +10,10 @@ section = "predicting-the-next-word"
 context = "natural-language-processing"
 wikidata = "Q3621696"
 
+[concepts.relations]
+prerequisite-of = ["generation"]
+narrower = ["https://rollingedition.com/concepts/search-and-recommendation/large-language-model"]
+
 [[concepts]]
 id = "training-split"
 term = "training split"
@@ -17,6 +21,10 @@ definition = "a training split that models learn from"
 section = "load-the-store-text"
 context = "artificial-intelligence"
 example = "store-text"
+
+[concepts.relations]
+prerequisite-of = ["deep-learning/epoch"]
+close-to = ["https://rollingedition.com/concepts/model-evaluation/training-set"]
 
 [[concepts]]
 id = "validation-split"
@@ -28,7 +36,7 @@ example = "store-text"
 
 [concepts.relations]
 same-as = ["https://rollingedition.com/concepts/model-evaluation/dev-split"]
-close-to = ["https://rollingedition.com/concepts/llm-evaluation/dev"]
+close-to = ["https://rollingedition.com/concepts/llm-evaluation/dev", "https://rollingedition.com/concepts/model-evaluation/validation-set"]
 
 [[concepts]]
 id = "test-split"
@@ -39,8 +47,9 @@ context = "artificial-intelligence"
 example = "store-text"
 
 [concepts.relations]
-same-as = ["https://rollingedition.com/concepts/llm-evaluation/held-out"]
-close-to = ["https://rollingedition.com/concepts/model-evaluation/test-split"]
+same-as = ["https://rollingedition.com/concepts/llm-evaluation/held-out", "https://rollingedition.com/concepts/model-evaluation/held-out-set", "https://rollingedition.com/concepts/prompt-engineering/held-out"]
+close-to = ["https://rollingedition.com/concepts/model-evaluation/test-split", "https://rollingedition.com/concepts/document-parsing/held-out-set"]
+contrasts-with = ["validation-split"]
 
 [[concepts]]
 id = "shared-module"
@@ -84,6 +93,9 @@ section = "generate-one-word-at-a-time"
 context = "natural-language-processing"
 example = "generate-names"
 
+[concepts.relations]
+close-to = ["https://rollingedition.com/concepts/llm-observability/generation"]
+
 [[concepts]]
 id = "surprise"
 term = "surprise"
@@ -94,6 +106,7 @@ example = "perplexity-by-hand"
 
 [concepts.relations]
 prerequisite-of = ["cross-entropy"]
+computed-from = ["language-model", "https://rollingedition.com/concepts/large-language-models/log-probability"]
 
 [[concepts]]
 id = "cross-entropy"
@@ -107,6 +120,7 @@ example = "perplexity-by-hand"
 wikidata = "Q1685498"
 [concepts.relations]
 computed-from = ["surprise"]
+close-to = ["https://rollingedition.com/concepts/model-evaluation/log-loss"]
 
 [[concepts]]
 id = "perplexity"
@@ -164,6 +178,7 @@ context = "natural-language-processing"
 [concepts.relations]
 prerequisite-of = ["vocabulary"]
 same-as = ["https://rollingedition.com/concepts/large-language-models/token", "https://rollingedition.com/concepts/semantic-search/token"]
+computed-from = ["tokenizer"]
 
 [[concepts]]
 id = "vocabulary"
@@ -175,6 +190,7 @@ example = "unseen-words"
 
 [concepts.relations]
 prerequisite-of = ["out-of-vocabulary"]
+part-of = ["tokenizer"]
 
 [[concepts]]
 id = "out-of-vocabulary"
@@ -217,6 +233,7 @@ example = "store-tokenizer"
 [concepts.relations]
 implemented-by = [{ to = "tokenizers", versions = ">=0.20" }]
 close-to = ["https://rollingedition.com/concepts/large-language-models/tokenizer"]
+computed-from = ["byte-pair-encoding"]
 
 [[concepts]]
 id = "token-type"
@@ -225,6 +242,9 @@ definition = "The different tokens a text uses are its token types."
 section = "choose-how-many-merges"
 context = "natural-language-processing"
 example = "vocabulary-size"
+
+[concepts.relations]
+broader = ["token"]
 
 [[concepts]]
 id = "pre-tokenizer"
@@ -244,6 +264,10 @@ term = "special token"
 definition = "Open models mark the start or end of a text, or a turn in a conversation, with special tokens written as strings such as `<|endoftext|>`."
 section = "tokens-in-production"
 context = "large-language-models"
+
+[concepts.relations]
+broader = ["natural-language-processing/token"]
+part-of = ["chat-template"]
 
 [[concepts]]
 id = "n-gram-model"
@@ -265,6 +289,9 @@ section = "longer-contexts-fit-training"
 context = "natural-language-processing"
 example = "ngram-memorizes"
 
+[concepts.relations]
+prerequisite-of = ["n-gram-model"]
+
 [[concepts]]
 id = "interpolation"
 term = "interpolation"
@@ -278,6 +305,7 @@ example = "interpolate-orders"
 broader = ["smoothing"]
 contrasts-with = ["add-one-smoothing"]
 prerequisite-of = ["kneser-ney-smoothing"]
+computed-from = ["artificial-intelligence/maximum-likelihood-estimation", "n-gram-model"]
 
 [[concepts]]
 id = "continuation-count"
@@ -332,7 +360,7 @@ section = "the-baseline"
 context = "artificial-intelligence"
 
 [concepts.relations]
-close-to = ["https://rollingedition.com/concepts/llm-evaluation/baseline", "https://rollingedition.com/concepts/search-and-recommendation/baseline", "https://rollingedition.com/concepts/model-evaluation/baseline"]
+close-to = ["https://rollingedition.com/concepts/llm-evaluation/baseline", "https://rollingedition.com/concepts/search-and-recommendation/baseline", "https://rollingedition.com/concepts/model-evaluation/baseline", "https://rollingedition.com/concepts/supervised-learning/baseline"]
 
 [[concepts]]
 id = "vector"
@@ -353,6 +381,8 @@ example = "one-hot-vectors"
 wikidata = "Q161690"
 [concepts.relations]
 contrasts-with = ["embedding"]
+broader = ["artificial-intelligence/vector"]
+computed-from = ["vocabulary"]
 
 [[concepts]]
 id = "cosine-similarity"
@@ -424,6 +454,8 @@ example = "svd-neighbours"
 
 [concepts.relations]
 broader = ["artificial-intelligence/vector"]
+computed-from = ["singular-value-decomposition", "skip-gram-with-negative-sampling"]
+part-of = ["deep-learning/embedding-table"]
 
 [[concepts]]
 id = "skip-gram-with-negative-sampling"
@@ -447,6 +479,7 @@ example = "skipgram-step"
 
 [concepts.relations]
 part-of = ["skip-gram-with-negative-sampling"]
+computed-from = ["vocabulary"]
 
 [[concepts]]
 id = "logistic-function"
@@ -469,7 +502,8 @@ example = "skipgram-step"
 
 [concepts.relations]
 part-of = ["skip-gram-with-negative-sampling"]
-computed-from = ["artificial-intelligence/logistic-function", "noise-token"]
+computed-from = ["artificial-intelligence/logistic-function", "noise-token", "surprise"]
+broader = ["deep-learning/loss"]
 
 [[concepts]]
 id = "analogy"
@@ -491,6 +525,7 @@ context = "natural-language-processing"
 
 [concepts.relations]
 broader = ["language-model"]
+contrasts-with = ["n-gram-model"]
 
 [[concepts]]
 id = "input-window"
@@ -502,6 +537,7 @@ example = "window-model-by-hand"
 
 [concepts.relations]
 part-of = ["neural-language-model"]
+broader = ["context"]
 
 [[concepts]]
 id = "embedding-table"
@@ -559,7 +595,8 @@ context = "deep-learning"
 example = "window-model-by-hand"
 
 [concepts.relations]
-prerequisite-of = ["softmax"]
+prerequisite-of = ["softmax", "large-language-models/temperature", "large-language-models/repetition-penalty", "large-language-models/minimum-length"]
+computed-from = ["output-layer"]
 
 [[concepts]]
 id = "softmax"
@@ -572,7 +609,7 @@ example = "window-model-by-hand"
 
 wikidata = "Q7554146"
 [concepts.relations]
-prerequisite-of = ["attention"]
+prerequisite-of = ["attention", "large-language-models/attention-sink"]
 same-as = ["https://rollingedition.com/concepts/large-language-models/softmax"]
 
 [[concepts]]
@@ -586,6 +623,7 @@ example = "window-model-by-hand"
 
 [concepts.relations]
 same-as = ["https://rollingedition.com/concepts/large-language-models/parameter"]
+part-of = ["natural-language-processing/neural-language-model"]
 
 [[concepts]]
 id = "loss"
@@ -596,7 +634,8 @@ section = "compute-gradients"
 context = "deep-learning"
 
 [concepts.relations]
-prerequisite-of = ["gradient"]
+prerequisite-of = ["gradient", "large-language-models/instruction-tuning"]
+computed-from = ["natural-language-processing/surprise", "natural-language-processing/target"]
 
 [[concepts]]
 id = "gradient"
@@ -639,6 +678,7 @@ example = "gradient-descent-by-hand"
 wikidata = "Q65121812"
 [concepts.relations]
 part-of = ["gradient-descent"]
+prerequisite-of = ["schedule"]
 
 [[concepts]]
 id = "batch"
@@ -670,7 +710,8 @@ example = "training-curve"
 
 wikidata = "Q331309"
 [concepts.relations]
-measured-from = ["perplexity"]
+measured-from = ["perplexity", "validation-split", "training-split"]
+prerequisite-of = ["deep-learning/early-stopping", "regularization"]
 
 [[concepts]]
 id = "early-stopping"
@@ -683,6 +724,7 @@ example = "training-curve"
 wikidata = "Q5326898"
 [concepts.relations]
 close-to = ["https://rollingedition.com/concepts/search-and-recommendation/early-stopping"]
+measured-from = ["artificial-intelligence/validation-split"]
 
 [[concepts]]
 id = "epoch"
@@ -712,6 +754,7 @@ context = "deep-learning"
 
 [concepts.relations]
 contrasts-with = ["natural-language-processing/input-window"]
+part-of = ["large-language-models/transformer-block"]
 
 [[concepts]]
 id = "query"
@@ -723,6 +766,9 @@ example = "attention-by-hand"
 
 [concepts.relations]
 part-of = ["attention"]
+broader = ["artificial-intelligence/vector"]
+computed-from = ["natural-language-processing/embedding"]
+prerequisite-of = ["large-language-models/rotary-position-embedding"]
 
 [[concepts]]
 id = "key"
@@ -734,6 +780,9 @@ example = "attention-by-hand"
 
 [concepts.relations]
 part-of = ["attention"]
+broader = ["artificial-intelligence/vector"]
+computed-from = ["natural-language-processing/embedding"]
+prerequisite-of = ["large-language-models/rotary-position-embedding"]
 
 [[concepts]]
 id = "value"
@@ -745,6 +794,8 @@ example = "attention-by-hand"
 
 [concepts.relations]
 part-of = ["attention"]
+broader = ["artificial-intelligence/vector"]
+computed-from = ["natural-language-processing/embedding"]
 
 [[concepts]]
 id = "attention-score"
@@ -755,7 +806,7 @@ context = "deep-learning"
 example = "attention-by-hand"
 
 [concepts.relations]
-computed-from = ["query", "key"]
+computed-from = ["query", "key", "https://rollingedition.com/concepts/search-and-recommendation/dot-product"]
 part-of = ["attention"]
 
 [[concepts]]
@@ -833,12 +884,19 @@ section = "reach-past-the-window"
 context = "large-language-models"
 example = "attention-reaches-back"
 
+[concepts.relations]
+measured-from = ["deep-learning/head"]
+contrasts-with = ["deep-learning/even-spread"]
+
 [[concepts]]
 id = "transformer-block"
 term = "transformer block"
 definition = "The transformer block adds parts around attention that transform each position, give it word order (in the form this chapter builds) and keep a deep stack from degrading"
 section = "the-transformer-block"
 context = "large-language-models"
+
+[concepts.relations]
+part-of = ["natural-language-processing/neural-language-model"]
 
 
 [[concepts]]
@@ -853,6 +911,7 @@ example = "residual-stream"
 [concepts.relations]
 part-of = ["transformer-block"]
 prerequisite-of = ["residual-stream"]
+contrasts-with = ["hidden-layer"]
 
 [[concepts]]
 id = "residual-stream"
@@ -861,6 +920,9 @@ definition = "Elhage and colleagues call this running sum, each position's vecto
 section = "add-to-the-residual-stream"
 context = "deep-learning"
 example = "residual-stream"
+
+[concepts.relations]
+computed-from = ["natural-language-processing/embedding"]
 
 [[concepts]]
 id = "vector-length"
@@ -954,6 +1016,7 @@ example = "gated-feed-forward"
 
 [concepts.relations]
 prerequisite-of = ["gated-feed-forward-layer"]
+computed-from = ["artificial-intelligence/logistic-function"]
 
 [[concepts]]
 id = "rotary-position-embedding"
@@ -989,6 +1052,7 @@ example = "skip-a-block"
 
 [concepts.relations]
 close-to = ["https://rollingedition.com/concepts/llm-evaluation/ablation"]
+measured-from = ["natural-language-processing/perplexity"]
 
 [[concepts]]
 id = "padding"
@@ -997,6 +1061,9 @@ aliases = ["padding token"]
 definition = "padding, which fills out short texts in a training batch"
 section = "count-the-parameters"
 context = "natural-language-processing"
+
+[concepts.relations]
+part-of = ["deep-learning/batch"]
 
 [[concepts]]
 id = "input"
@@ -1008,6 +1075,7 @@ example = "training-batches"
 
 [concepts.relations]
 contrasts-with = ["target"]
+computed-from = ["token"]
 
 [[concepts]]
 id = "target"
@@ -1019,6 +1087,7 @@ example = "training-batches"
 
 [concepts.relations]
 close-to = ["https://rollingedition.com/concepts/feature-engineering/target"]
+computed-from = ["token"]
 
 [[concepts]]
 id = "packing"
@@ -1051,6 +1120,7 @@ example = "learning-rate-schedule"
 [concepts.relations]
 broader = ["regularization"]
 prerequisite-of = ["adamw"]
+computed-from = ["step-size"]
 
 [[concepts]]
 id = "gradient-clipping"
@@ -1059,6 +1129,9 @@ aliases = ["clipping"]
 definition = "The training script also clips the gradients: when their combined length, measured as if every gradient were one long vector, exceeds 1.0, it scales them all down to that length"
 section = "update-with-adamw"
 context = "deep-learning"
+
+[concepts.relations]
+computed-from = ["gradient"]
 
 [[concepts]]
 id = "schedule"
@@ -1101,6 +1174,7 @@ context = "large-language-models"
 
 [concepts.relations]
 narrower = ["greedy-decoding", "beam-search", "sampling"]
+computed-from = ["natural-language-processing/language-model"]
 
 [[concepts]]
 id = "greedy-decoding"
@@ -1149,6 +1223,7 @@ context = "large-language-models"
 
 [concepts.relations]
 narrower = ["top-k", "top-p"]
+part-of = ["natural-language-processing/generation"]
 
 [[concepts]]
 id = "temperature"
@@ -1158,6 +1233,9 @@ formula = "P(token i) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)"
 section = "sample-with-a-temperature"
 context = "large-language-models"
 example = "temperature-by-hand"
+
+[concepts.relations]
+part-of = ["sampling"]
 
 [[concepts]]
 id = "top-k"
@@ -1188,6 +1266,9 @@ section = "measure-each-setting"
 context = "large-language-models"
 example = "measure-decoding"
 
+[concepts.relations]
+measured-from = ["natural-language-processing/generation"]
+
 [[concepts]]
 id = "repetition-penalty"
 term = "repetition penalty"
@@ -1195,6 +1276,9 @@ definition = "Keskar and colleagues proposed a repetition penalty: divide the lo
 section = "penalize-repetition"
 context = "large-language-models"
 example = "repetition-penalty-by-hand"
+
+[concepts.relations]
+part-of = ["decoding"]
 
 [[concepts]]
 id = "minimum-length"
@@ -1204,12 +1288,19 @@ section = "forbid-an-empty-description"
 context = "large-language-models"
 example = "minimum-length"
 
+[concepts.relations]
+part-of = ["decoding"]
+
 [[concepts]]
 id = "smollm2-360m"
 term = "SmolLM2-360M"
 definition = "SmolLM2-360M, an open model released by Hugging Face under the Apache 2.0 licence"
 section = "inside-an-open-model"
 context = "large-language-models"
+
+[concepts.relations]
+broader = ["base-model"]
+part-of = ["https://rollingedition.com/concepts/artificial-intelligence/smollm2"]
 
 [[concepts]]
 id = "base-model"
@@ -1218,6 +1309,10 @@ definition = "the base model, the one trained only to predict the next token"
 section = "inside-an-open-model"
 context = "large-language-models"
 agrees = [{ book = "small-open-models", definition = "A base model is a model already pretrained on a large amount of text, which you adapt to one job." }]
+
+[concepts.relations]
+broader = ["natural-language-processing/language-model"]
+close-to = ["https://rollingedition.com/concepts/fine-tuning/base-model"]
 
 [[concepts]]
 id = "pinned-revision"
@@ -1252,6 +1347,9 @@ section = "cost-to-run"
 context = "large-language-models"
 example = "open-model-memory"
 
+[concepts.relations]
+computed-from = ["deep-learning/key", "deep-learning/value"]
+
 [[concepts]]
 id = "perplexity-per-word"
 term = "perplexity per word"
@@ -1275,7 +1373,7 @@ section = "from-predicting-to-following"
 context = "large-language-models"
 
 [concepts.relations]
-prerequisite-of = ["preference-tuning", "reference-model"]
+prerequisite-of = ["preference-tuning", "reference-model", "smollm2-360m-instruct", "chat-template"]
 
 [[concepts]]
 id = "preference-tuning"
@@ -1294,6 +1392,7 @@ context = "large-language-models"
 
 [concepts.relations]
 broader = ["preference-tuning"]
+prerequisite-of = ["smollm2-360m-instruct"]
 
 [[concepts]]
 id = "smollm2-360m-instruct"
@@ -1301,6 +1400,9 @@ term = "SmolLM2-360M-Instruct"
 definition = "SmolLM2-360M-Instruct is the base model of chapter 10 after both steps: supervised fine-tuning on public and curated datasets, then DPO on UltraFeedback"
 section = "from-predicting-to-following"
 context = "large-language-models"
+
+[concepts.relations]
+computed-from = ["smollm2-360m"]
 
 [[concepts]]
 id = "dpo-loss"
@@ -1314,7 +1416,8 @@ example = "dpo-loss-by-hand"
 
 [concepts.relations]
 part-of = ["direct-preference-optimization"]
-computed-from = ["reference-model"]
+computed-from = ["reference-model", "artificial-intelligence/logistic-function"]
+broader = ["deep-learning/loss"]
 
 [[concepts]]
 id = "reference-model"
@@ -1374,6 +1477,9 @@ section = "measure-made-up-details"
 context = "large-language-models"
 example = "made-up-materials"
 
+[concepts.relations]
+contrasts-with = ["made-up-answer"]
+
 [[concepts]]
 id = "hallucination"
 term = "hallucination"
@@ -1391,6 +1497,9 @@ section = "check-confidence"
 context = "artificial-intelligence"
 example = "answer-confidence"
 
+[concepts.relations]
+contrasts-with = ["https://rollingedition.com/concepts/model-evaluation/poorly-calibrated"]
+
 [[concepts]]
 id = "confidence-per-token"
 term = "confidence per token"
@@ -1399,6 +1508,9 @@ formula = "confidence per token = exp((log p₁ + … + log pₙ) / n)"
 section = "check-confidence"
 context = "large-language-models"
 example = "answer-confidence"
+
+[concepts.relations]
+computed-from = ["total-log-probability"]
 
 [[concepts]]
 id = "fine-tuning"
