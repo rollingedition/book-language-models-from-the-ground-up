@@ -23,7 +23,7 @@ In [chapter 5](#a-neural-language-model)'s [window model](#predict-from-a-window
 
 Two consequences follow. With the additions, the signal can pass "directly from one block to any other block", forwards and, as [gradients](#compute-gradients), backwards, so a deep stack trains far more reliably than it would without them ([He et al., 2016b](https://arxiv.org/abs/1603.05027)). And every position's vector becomes a shared workspace, which has its name from Elhage and colleagues ([Elhage et al., 2021](https://transformer-circuits.pub/2021/framework/index.html)). The **residual stream** is the running vector for each token as it passes through a transformer. Every layer reads from it and adds its output back to it, so later layers can use what earlier ones found. The token's embedding goes in at the bottom, each part of each block adds what it computes, and the output layer reads the sum at the top.
 
-Run the store's model on one validation product and, at every layer, measure the length of what attention adds, of what the [feed-forward layer](#transform-each-position) adds, and of the vectors after both additions, averaged over positions. A vector's length here is the square root of the sum of its squared numbers:
+How much each part adds can be measured. A vector's length is a measure of its size, not of how many numbers it holds: the square root of the sum of its squared numbers. The vector (3, 4), for example, has length 5. Run the store's model on one validation product and, at every layer, measure the length of what attention adds, of what the [feed-forward layer](#transform-each-position) adds, and of the vectors after both additions, averaged over positions:
 
 [Example: residual-stream](../examples/residual-stream.py)
 
@@ -37,11 +37,15 @@ The residual stream grows through the layers, as the [previous section](#add-to-
 
 The original transformer normalized after each addition, and with a fuller method than the store's model uses. **Layer normalization** is a common form of normalization in neural networks: it rescales each vector to a mean of zero and a standard deviation of one, then applies a learned scale and shift. It gets there by subtracting the vector's mean and dividing by its standard deviation, and the learned scale and shift are called the gain and the bias ([Ba et al., 2016](https://arxiv.org/abs/1607.06450)).
 
-Xiong and colleagues showed that normalizing before each part instead trains more stably, because only the copy each part reads is rescaled, never the stream itself ([Xiong et al., 2020](https://arxiv.org/abs/2002.04745)). And **RMSNorm** drops the mean: it divides each vector by its root mean square, the square root of the average of its squared numbers, and multiplies each dimension by a learned gain ([Zhang and Sennrich, 2019](https://arxiv.org/abs/1910.07467)):
+Xiong and colleagues showed that normalizing before each part instead trains more stably, because only the copy each part reads is rescaled, never the stream itself ([Xiong et al., 2020](https://arxiv.org/abs/2002.04745)).
+
+The store's model does that, with a shorter method. **RMSNorm** is a step in a neural network that keeps each vector at a steady size: it divides the vector by the root mean square of its numbers, then multiplies each number by a factor learned in training. Unlike layer normalization, it doesn't subtract the mean first.
+
+The root mean square of a list of numbers is the square root of the average of their squares. It measures their typical size, whatever their signs: for 3 and −4, it's about 3.5. RMSNorm's formula, from [Zhang and Sennrich (2019)](https://arxiv.org/abs/1910.07467), puts the two steps together:
 
 RMSNorm(x) = x / √(mean(x²) + ε) · g
 
-where ε is a tiny number, 10⁻⁵ here, that keeps the division safe, and g is the gain, which starts at 1. Zhang and Sennrich found RMSNorm about as accurate as layer normalization, and faster. The store's model uses it before attention, before the feed-forward layer, and once more before the output layer.
+where ε is a tiny number, 10⁻⁵ here, that keeps the division safe, and g is the learned factor for each dimension, called the gain, which starts at 1. Zhang and Sennrich found RMSNorm about as accurate as layer normalization, and faster. The store's model uses it before attention, before the feed-forward layer, and once more before the output layer.
 
 Normalize the stream of the same validation product by hand at both ends of the model, entering the first block and leaving the last, with the gain left at 1, and compare every position's vector with `lib.transformer.rms_norm`:
 
@@ -127,7 +131,7 @@ def block(x: np.ndarray, layer_weights: dict[str, np.ndarray], heads: int, posit
     logits = rms_norm(streams[-1], weights["final_norm"]) @ weights["embedding"].T
 ```
 
-The last line holds one more idea, **weight tying**: the output layer reuses the embedding table, turned on its side, instead of learning a matrix of its own. A token's logit is the dot product of the final vector with that token's embedding. Press and Wolf found that tying lowers perplexity as well as saving the output layer's parameters ([Press and Wolf, 2017](https://arxiv.org/abs/1608.05859)). SmolLM2 ties them too (`"tie_word_embeddings": true` in its configuration), since for a model of its size a separate output layer would be a large share of the whole. The [parameter count](#count-the-parameters) shows what tying saves in the store's model.
+The last line holds one more idea. **Weight tying**, in a language model, is using one matrix for two jobs: the table that turns tokens into vectors also serves as the output layer, which scores every possible next token. It saves the weights that a separate output layer would need. Here `.T` turns the embedding table on its side, so a token's logit is the dot product of the final vector with that token's embedding. Press and Wolf found that tying lowers perplexity as well as saving the output layer's parameters ([Press and Wolf, 2017](https://arxiv.org/abs/1608.05859)). SmolLM2 ties them too (`"tie_word_embeddings": true` in its configuration), since for a model of its size a separate output layer would be a large share of the whole. The [parameter count](#count-the-parameters) shows what tying saves in the store's model.
 
 **Working rule:** Tie the output layer to the embeddings in a small model, and check whether a model you load ties them before you look for a separate output matrix. Keep your own forward pass short enough to read whole, as `lib.transformer` is, so that every detail the next sections test is visible.
 
@@ -145,7 +149,7 @@ The NumPy model reproduces all {{out:transformer-same-as-pytorch:logits compared
 
 ## Leave out a block to see what it does {#leave-out-a-block}
 
-The model is checked; now measure what its blocks contribute. Because every block adds to the residual stream, a block can be left out and the model still runs: the stream passes through it unchanged, and the next block reads it as before. Leaving a part out allows a simple experiment, called an **ablation**: remove one part, and measure what the model loses. It shows how much each block contributes to the trained model's predictions, which reading its weights can't.
+The model is checked; now measure what its blocks contribute. Because every block adds to the residual stream, a block can be left out and the model still runs: the stream passes through it unchanged, and the next block reads it as before. That allows a simple experiment. An **ablation** is an experiment that removes or adds one part of a system at a time, keeps everything else the same, and measures how the score changes. The change shows what that part contributes beside the parts that stay. Here the part is one block and the score is perplexity, so the change tells you how much that block contributes to the trained model's predictions, which reading its weights can't.
 
 Which block's removal hurts most? Predict one, then score the names and descriptions of the first 100 validation products, {{out:skip-a-block:tokens scored, names and descriptions}} predictions in all, with the full model and with each block left out in turn:
 
