@@ -14,9 +14,15 @@ In this chapter you count which word follows which in the product names, turn th
 
 ## Load the store's text {#load-the-store-text}
 
-Before a model can learn which words follow which, it needs text to learn from, and a way to tell whether what it learned carries over to text it hasn't seen. The second need matters as much as the first. A model can predict the text it learned from perfectly by memorizing it, which says nothing about how it will do on the next product the store adds. So the text is split once, before anything learns from it, into three parts: a **training split** that models learn from, a **validation split** for comparing models while you build them, and a **test split** kept for final reports. Each product belongs to exactly one split, so no name or description a model is scored on appears in what it learned from.
+Before a model can learn which words follow which, it needs text to learn from, and a way to tell whether what it learned carries over to text it hasn't seen. The second need matters as much as the first. A model can predict the text it learned from perfectly by memorizing it, which says nothing about how it will do on the next product the store adds. So the text is split once, before anything learns from it, into three parts. Each product belongs to exactly one of them, so no name or description a model is scored on appears in what it learned from.
 
-The store's text, which every example in this book learns from, is real. It comes from WANDS, a public product-search dataset that Wayfair published with a paper at ECIR 2022 ([Chen et al., 2022](https://easychair.org/publications/preprint/wm4R)), under the MIT licence ([licence](https://github.com/wayfair/WANDS/blob/main/LICENSE)). The script `prep/wands_text.py` prepares it, and its data card, `examples/data/wands-text/README.md`, says how: the text is already lowercased, with spaces around punctuation, and descriptions are cut at a sentence end to keep the file small. Products whose text names the store itself are left out, so no model in this book learns to write the store's name. The examples read the text through `lib.store`, one of the book's shared modules: short files in `examples/lib/` that hold setup code many examples need, which you can open and read.
+A **training split**, or training set, is the part of a dataset that a model learns from. It is kept apart from the data used to tune and test the model, so that scores on those reflect new cases. Every model this book trains learns from the training split alone.
+
+While you build a model you also compare it with others and adjust it, and that takes a second part. A **validation split**, or dev split, is the part of a dataset used to compare versions and choose settings while a system is being built. It's kept apart from the training data and from the test split, which gives the final score. Each choice made by looking at validation scores flatters them a little, because the choice was fitted to that text.
+
+That's why there is a third part. A **test split** is the part of a dataset kept out of training and every tuning decision, then scored once at the end. Because nothing was chosen on it, its score fairly estimates performance on new data. This book keeps its test split for the [final comparison](#look-back-at-the-yardstick), in chapter 11.
+
+The store's text, which every example in this book learns from, is real. It comes from WANDS, a public product-search dataset that Wayfair published with a paper at ECIR 2022 ([Chen et al., 2022](https://easychair.org/publications/preprint/wm4R)), under the MIT licence ([licence](https://github.com/wayfair/WANDS/blob/main/LICENSE)). The script `prep/wands_text.py` prepares it, and its data card, `examples/data/wands-text/README.md`, says how: the text is already lowercased, with spaces around punctuation, and descriptions are cut at a sentence end to keep the file small. Products whose text names the store itself are left out, so no model in this book learns to write the store's name. The examples read the text through a shared module, `lib.store`. In this book, a shared module is a short code file that holds setup code many of the examples need, kept in one folder and open to read. The folder is `examples/lib/`.
 
 Before counting anything, look at the text: the size of each split, and a few names:
 
@@ -48,7 +54,7 @@ Counts say what happened, but a language model needs probabilities: how likely e
 
 P(v | w) = count(w v) / count(w)
 
-Read it as "the probability of `v`, given `w`". Estimating probabilities from the fraction of times something happened is an example of **maximum likelihood estimation**: of all the probability tables you could choose, it's the one that makes the training text likeliest ([Jurafsky and Martin, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf)).
+Read it as "the probability of `v`, given `w`". Estimating a probability from the fraction of times something happened is an example of a wider method. **Maximum likelihood estimation** is a way to fit a model to data: of all the numbers the model could use, choose the ones that make the observed data most probable. For a coin, it sets the chance of heads to the fraction of flips that came up heads. Here the numbers are a table of probabilities, and of all the tables you could choose, dividing the counts gives the one that makes the training text likeliest ([Jurafsky and Martin, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf)).
 
 Apply the formula to `coffee` and four words that might follow it, printing each probability beside the counts behind it, and then the sum over every word that followed `coffee`:
 
@@ -86,7 +92,7 @@ The last line shows the model's real limit. A shopper who types `patio bar` gets
 
 ## Generate names one word at a time {#generate-one-word-at-a-time}
 
-The same probability table can write text as well as complete it. To **generate from this model**, start at `<s>`, draw the next word at random in proportion to its probability, append it, and repeat from the word you drew, until the model draws `</s>`. Drawing at random, rather than always taking the likeliest word, is what lets the model produce varied names instead of the same one every time. The large language models this book builds toward write text the same way: one token at a time, each chosen from probabilities computed from the text so far.
+The same probability table can write text as well as complete it. **Generation** is a language model writing text one token, a word or piece of a word, at a time. It gives each possible next token a probability, picks one, adds it to the text and repeats until an end mark or a length limit. This chapter's tokens are whole words, so start at `<s>`, draw the next word at random in proportion to its probability, append it, and repeat from the word you drew, until the model draws `</s>`. Drawing at random, rather than always taking the likeliest word, is what lets the model produce varied names instead of the same one every time. The large language models this book builds toward write text the same way, each token chosen from probabilities computed from the text so far.
 
 Six names, drawn from those probabilities by a seeded random generator, come out the same on every run, so the names in this book match what the code produces:
 
@@ -102,11 +108,13 @@ Generated names make a model's limits visible in a way a number can't, which mak
 
 A language model is good when it gives high probability to the text that actually occurs. That suggests a score: run the model over real text, and see how much probability it gave to each word that came next. The standard way to summarize this is perplexity, and this book uses it to compare every model it builds.
 
-Start from one pair. If the model gave the actual next word probability p, its **surprise** at that word is −log p: zero when it was certain (p = 1) and larger the less it expected the word. The **cross-entropy** of a text is the average surprise over every word in it, written with N as the number of predicted words:
+Start from one pair. If the model gave the actual next word probability p, its **surprise** at that word is −log p: zero when it was certain (p = 1) and larger the less it expected the word.
+
+Surprise scores one word, and a whole text needs an average. **Cross-entropy** is a measure of how badly a model predicts a text: the average, over the words or pieces of words in it, of the negative logarithm of the probability the model gave each one. Lower is better, and language models are trained to reduce it. It is the average surprise, written with N as the number of predicted words:
 
 cross-entropy = −(1/N) Σ log P(next word | the words before it)
 
-**Perplexity** is the cross-entropy turned back into a count: perplexity = exp(cross-entropy) ([Jurafsky and Martin, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf)). It reads as the number of equally likely words the model was choosing between, on average, at each step. A perplexity of 10 means the model was, on average, as uncertain as if it had to pick among 10 equally likely words. Lower is better, and a model that knew every next word would score 1. This book uses natural logarithms throughout, which changes cross-entropy's units but not perplexity.
+That average is in units of logarithms, which are hard to read, so it's turned back into a count of words. **Perplexity** measures how well a language model predicts a text, and lower is better: a perplexity of 20 means it did as well, on average, as if it had been choosing among 20 equally likely options at each step. It is the exponential of the model's cross-entropy on that text. In symbols, perplexity = exp(cross-entropy) ([Jurafsky and Martin, chapter 3](https://web.stanford.edu/~jurafsky/slp3/3.pdf)), and a model that knew every next word would score 1. This book uses natural logarithms throughout, which changes cross-entropy's units but not perplexity.
 
 Score one training name, `sled coffee table`, pair by pair to see where its surprise sits, and then every training name at once:
 
@@ -134,7 +142,7 @@ The fix is **smoothing**, which gives unseen pairs some probability by taking a 
 
 ## Give unseen pairs a little probability {#smooth-unseen-pairs}
 
-The model in [unseen word pairs break the model](#unseen-pairs-break-the-model) fails because it gives unseen pairs probability zero, and smoothing gives them some. The simplest smoothing method, **add-one smoothing**, pretends that every possible pair occurred once more than it did. Every count goes up by one, including the zeros, and the totals grow to match:
+The model in [unseen word pairs break the model](#unseen-pairs-break-the-model) fails because it gives unseen pairs probability zero, and smoothing gives them some. **Add-one smoothing** is a way to keep a language model built on word counts from giving zero probability to sequences it never saw: add one to every possible count before turning counts into probabilities. It's also called Laplace smoothing. It's the simplest smoothing method: it pretends that every possible pair occurred once more than it did, so the zeros become ones, and the totals grow to match:
 
 P(v | w) = (count(w v) + 1) / (count(w) + V)
 

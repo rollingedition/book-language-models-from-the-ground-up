@@ -26,7 +26,7 @@ The greedy description also says the sign is `made of natural wood`, which nothi
 
 ## Search for the likeliest text {#search-for-the-likeliest-text}
 
-[Greedy decoding](#choose-the-likeliest-token) picks the likeliest token at each step, which isn't the same as the likeliest text: a slightly less likely first word can lead to much likelier words after it. **Beam search** looks further, keeping the k likeliest partial texts, the beam, scored by their **total log-probability**, the sum of the logarithms of a text's token probabilities, where higher means likelier. At each step it extends every text in the beam by its k likeliest next tokens, and keeps the best k of the results. A text that reaches the end marker is finished and stays in the running. The heart of `lib.decoding.beam` is the line that scores each extension:
+[Greedy decoding](#choose-the-likeliest-token) picks the likeliest token at each step, which isn't the same as the likeliest text: a slightly less likely first word can lead to much likelier words after it. **Beam search** is a way to generate text that keeps the k most likely partial texts at every step, instead of only one, and extends each of them. It can find a likelier whole text than always taking the likeliest next token. The texts it keeps are the beam, and each is scored by its **total log-probability**, the sum of the logarithms of a text's token probabilities, where higher means likelier. At each step it extends every text in the beam by its k likeliest next tokens, and keeps the best k of the results. A text that reaches the end marker is finished and stays in the running. The heart of `lib.decoding.beam` is the line that scores each extension:
 
 ```python
             candidates += [(score + log_p[token], written + [int(token)]) for token in np.argsort(-log_p, kind="stable")[:width]]
@@ -44,7 +44,7 @@ The likeliest description overall is empty. Ending at once has a probability of 
 
 ## Sample, with a temperature {#sample-with-a-temperature}
 
-Greedy decoding and beam search use only the top of the distribution. **Sampling**, which [chapter 1](#predicting-the-next-word) used to generate names, uses all of the distribution: draw the next token at random, in proportion to its probability, so a token with probability 0.2 is chosen one time in five. Before sampling, the distribution can be made sharper or flatter with a **temperature**, T: divide every logit by T before the softmax. In symbols, with zᵢ the logit of token i, as in [chapter 5](#predict-from-a-window):
+Greedy decoding and beam search use only the top of the distribution. **Sampling** is generating text by drawing each next token at random, in proportion to the probability the model gives it, instead of always taking the likeliest. A token with probability 0.2 is chosen about one time in five. So sampling uses all of the distribution, and it's how [chapter 1](#predicting-the-next-word) generated names. Before sampling, the distribution can be made sharper or flatter with a **temperature**, T: divide every logit by T before the softmax. In symbols, with zᵢ the logit of token i, as in [chapter 5](#predict-from-a-window):
 
 P(token i) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)
 
@@ -98,9 +98,9 @@ Across this chapter, the welcome sign has been given a material six times, by gr
 
 ## Measure what each setting writes {#measure-each-setting}
 
-Single samples show the flavour of each method; measurements show the trade-offs. Several properties can be measured without a person reading the text:
+Single samples show the flavour of each method; measurements show the trade-offs. The loops of greedy decoding, for one, can be counted. Repetition, as a measure of generated text, is the share of short phrases, such as runs of four tokens, that already appeared earlier in the same text. A high value is a sign that the model is stuck in a loop. It's one of several properties that can be measured without a person reading the text:
 
-- **repetition:** the share of four-token phrases that repeat an earlier one in the same description
+- **repetition**, counted here over the four-token phrases of each description
 - **the model's own [perplexity](#score-with-perplexity) of the text:** how surprising the model finds what it wrote, pooled over every token, where low means predictable
 - **whether the description ends** within the limit, as real ones do
 - **whether it uses a whole word of the product's name**, as a description of that product should
@@ -134,7 +134,7 @@ The penalty has a side effect that the [measurements](#measure-each-setting) sho
 
 ## Forbid an empty description {#forbid-an-empty-description}
 
-The [greedy example](#choose-the-likeliest-token) found the model ready to write nothing for a bulb, and [beam search](#search-for-the-likeliest-text) found nothing to be the likeliest description for a sign. Both come from the catalog: many products have no description, so the model learned that ending at once is common. To fill exactly those gaps, the model has to be stopped from reproducing them. The simple fix is a **minimum length**: forbid the end marker, by setting its logit to minus infinity, until the description has some number of tokens. `lib.decoding.generate` takes it as `shortest`.
+The [greedy example](#choose-the-likeliest-token) found the model ready to write nothing for a bulb, and [beam search](#search-for-the-likeliest-text) found nothing to be the likeliest description for a sign. Both come from the catalog: many products have no description, so the model learned that ending at once is common. To fill exactly those gaps, the model has to be stopped from reproducing them. One setting does that. A **minimum length** is a text-generation setting that stops a model from ending its output before a set number of tokens. It works by giving the end-of-text token zero probability until then. For the store's model that token is the end marker, and setting its logit to minus infinity forbids it. `lib.decoding.generate` takes the minimum as `shortest`.
 
 The bulb that greedy decoding left empty is the test case. Decode it twice, with no minimum and then with a minimum of {{out:minimum-length:minimum length, in tokens}} tokens; the output first gives the chance its description ends at once:
 
