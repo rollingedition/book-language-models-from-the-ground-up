@@ -6,6 +6,8 @@
 "WANDS" = "Wands"
 "ECIR" = "E C I R"
 "BPE" = "B P E"
+"OOV" = "O O V"
+"KV" = "K V"
 "KenLM" = "Ken L M"
 "word2vec" = "word to vec"
 "T5" = "T five"
