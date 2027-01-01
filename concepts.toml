@@ -5,7 +5,7 @@ context = "artificial-intelligence"
 [[concepts]]
 id = "language-model"
 term = "language model"
-definition = "A language model is a program that assigns a probability to every word that could come next, given the words so far."
+definition = "A language model is a program that assigns a probability to every word, or piece of a word, that could come next, given the words so far."
 section = "predicting-the-next-word"
 context = "natural-language-processing"
 wikidata = "Q3621696"
@@ -99,7 +99,7 @@ close-to = ["https://rollingedition.com/concepts/llm-observability/generation"]
 [[concepts]]
 id = "surprise"
 term = "surprise"
-definition = "If the model gave the actual next word probability p, its surprise at that word is −log p: zero when it was certain (p = 1) and larger the less it expected the word."
+definition = "Surprise, for a language model, measures how unexpected a word was to it: the negative logarithm of the probability that it gave the word. It's zero when the model was certain of the word, and grows as that probability falls."
 section = "score-with-perplexity"
 context = "natural-language-processing"
 example = "perplexity-by-hand"
@@ -138,7 +138,7 @@ computed-from = ["cross-entropy"]
 [[concepts]]
 id = "smoothing"
 term = "smoothing"
-definition = "smoothing, which gives unseen pairs some probability by taking a little away from the pairs the model has seen"
+definition = "Smoothing, in a language model built from word counts, takes a little probability away from the word sequences seen in training and gives it to those that weren't. Without it, a single new combination of words gives a whole text a probability of zero."
 section = "unseen-pairs-break-the-model"
 context = "natural-language-processing"
 example = "perplexity-on-new-names"
@@ -160,7 +160,7 @@ computed-from = ["vocabulary"]
 id = "unk"
 term = "<unk>"
 aliases = ["unknown token"]
-definition = "A word the training text doesn't contain at all is counted as one more vocabulary entry, `<unk>`, for unknown, so the probabilities still sum to one."
+definition = "`<unk>`, the unknown token, is a placeholder in a language model's vocabulary for every word or character that the vocabulary lacks. It lets the model give a new word some probability, but all new words look the same to it."
 section = "smooth-unseen-pairs"
 context = "natural-language-processing"
 example = "add-one-smoothing"
@@ -171,7 +171,7 @@ part-of = ["vocabulary"]
 [[concepts]]
 id = "token"
 term = "token"
-definition = "A token is the unit a language model reads and predicts: whatever the text is cut into before the model sees it."
+definition = "A token is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark, as cut by the model's tokenizer. Model limits and prices are counted in tokens."
 section = "tokens"
 context = "natural-language-processing"
 
@@ -183,7 +183,7 @@ computed-from = ["tokenizer"]
 [[concepts]]
 id = "vocabulary"
 term = "vocabulary"
-definition = "A model can only predict tokens in its vocabulary, the set of tokens it learned from training text"
+definition = "A vocabulary, for a language model, is the fixed set of tokens, words or pieces of words, that it can read and predict. It's built from training text, so a word that first appears later may be missing from it."
 section = "words-leave-gaps"
 context = "natural-language-processing"
 example = "unseen-words"
@@ -213,7 +213,7 @@ wikidata = "Q8799"
 id = "byte-pair-encoding"
 term = "byte-pair encoding"
 aliases = ["BPE"]
-definition = "Byte-pair encoding, or BPE, starts from characters and builds bigger tokens out of the pairs that occur most often."
+definition = "Byte-pair encoding, or BPE, is a way to cut text into tokens. It starts from single characters or bytes and repeatedly merges the adjacent pair that occurs most often in the training text, so that common words end up as one token while rare ones stay in pieces."
 section = "merge-frequent-pairs"
 context = "natural-language-processing"
 example = "merge-pairs-by-hand"
@@ -261,7 +261,7 @@ implemented-by = [{ to = "tokenizers", versions = ">=0.20" }]
 [[concepts]]
 id = "special-token"
 term = "special token"
-definition = "Open models mark the start or end of a text, or a turn in a conversation, with special tokens written as strings such as `<|endoftext|>`."
+definition = "A special token is an entry in a language model's vocabulary that marks structure instead of standing for text, such as the end of a document or the start of a turn in a conversation. Open models write it as a string, such as `<|endoftext|>`."
 section = "tokens-in-production"
 context = "large-language-models"
 
@@ -273,7 +273,7 @@ part-of = ["chat-template"]
 id = "n-gram-model"
 term = "n-gram model"
 aliases = ["n-gram", "n-gram language model"]
-definition = "An n-gram model predicts each token from the n − 1 tokens before it"
+definition = "An n-gram model is a language model that predicts each token, a word or piece of a word, from the n − 1 tokens before it. It does so from counts of how often each run of n tokens, an n-gram, occurred in its training text."
 section = "longer-contexts-fit-training"
 context = "natural-language-processing"
 example = "ngram-memorizes"
@@ -284,7 +284,7 @@ broader = ["language-model"]
 [[concepts]]
 id = "context"
 term = "context"
-definition = "The tokens before the one being predicted are its context."
+definition = "Context, for a language model, is the text before the token being predicted, as far back as the model can see. A longer context can help: after `salt and`, the next word is far easier to guess than after `and` alone."
 section = "longer-contexts-fit-training"
 context = "natural-language-processing"
 example = "ngram-memorizes"
@@ -355,7 +355,7 @@ broader = ["kneser-ney-smoothing"]
 [[concepts]]
 id = "baseline"
 term = "baseline"
-definition = "a baseline, a fixed yardstick: one model, one text, one tokenizer and one measure that every later model is compared against"
+definition = "A baseline is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows how much the new one adds."
 section = "the-baseline"
 context = "artificial-intelligence"
 
@@ -365,7 +365,7 @@ close-to = ["https://rollingedition.com/concepts/llm-evaluation/baseline", "http
 [[concepts]]
 id = "vector"
 term = "vector"
-definition = "a vector, a list of numbers"
+definition = "A vector is a list of numbers, which can be pictured as a point in space: two vectors with similar numbers sit close together. When each word's vector is worked out from how the word is used, closeness between vectors shows how alike two words are."
 section = "words-as-vectors"
 context = "artificial-intelligence"
 
@@ -373,7 +373,7 @@ context = "artificial-intelligence"
 id = "one-hot-encoding"
 term = "one-hot encoding"
 aliases = ["one-hot", "one-hot vector"]
-definition = "a one-hot encoding, in which each token gets a vector as long as the vocabulary, with a 1 in its own position and 0 everywhere else"
+definition = "One-hot encoding turns a category into numbers: each possible value gets its own position, which holds 1 for the value present and 0 for all the others. A model can then use the category without treating it as an amount."
 section = "one-hot-vectors-know-nothing"
 context = "natural-language-processing"
 example = "one-hot-vectors"
@@ -387,7 +387,7 @@ computed-from = ["vocabulary"]
 [[concepts]]
 id = "cosine-similarity"
 term = "cosine similarity"
-definition = "To measure how alike two vectors are, this book uses cosine similarity: the cosine of the angle between them, 1 when they point the same way, 0 when they're at right angles."
+definition = "Cosine similarity measures how alike two vectors are by the cosine of the angle between them: 1 when they point the same way, 0 at right angles and −1 when they point in opposite directions. It's often used to compare texts that have been turned into vectors."
 section = "one-hot-vectors-know-nothing"
 context = "artificial-intelligence"
 example = "one-hot-vectors"
@@ -412,7 +412,7 @@ prerequisite-of = ["pointwise-mutual-information"]
 id = "pointwise-mutual-information"
 term = "pointwise mutual information"
 aliases = ["PMI"]
-definition = "Pointwise mutual information, or PMI, measures how far the real count departs from chance: the log of the ratio between how often two tokens co-occur and how often they would by chance"
+definition = "Pointwise mutual information, or PMI, compares how often two words appear together with how often they would by chance: it's the logarithm of the ratio between the two. It's positive for words that appear together more than chance predicts, and negative for those that do so less."
 formula = "PMI(a, b) = log [ P(a, b) / (P(a) · P(b)) ]"
 section = "weigh-by-surprise"
 context = "natural-language-processing"
@@ -447,7 +447,7 @@ computed-from = ["positive-pmi"]
 id = "embedding"
 term = "embedding"
 aliases = ["token embedding", "word embedding"]
-definition = "an embedding, a dense vector that stands for a token"
+definition = "An embedding, in language processing, is a vector, a list of numbers, that stands for a word, a piece of a word or a longer text. It's worked out from text, so that words used in similar ways get similar vectors."
 section = "compress-into-dense-vectors"
 context = "natural-language-processing"
 example = "svd-neighbours"
@@ -461,7 +461,7 @@ part-of = ["deep-learning/embedding-table"]
 id = "skip-gram-with-negative-sampling"
 term = "skip-gram with negative sampling"
 aliases = ["skip-gram", "SGNS"]
-definition = "Skip-gram with negative sampling, the method behind word2vec, gives each token two vectors, one for when it's the centre token and one for when it's a neighbour, and trains them on one task: given a token, tell its real neighbours apart from random tokens"
+definition = "Skip-gram with negative sampling, used in word2vec, is a way to learn a vector for each word from text. It trains a small model to tell a word's real neighbours from words drawn at random, so that words with similar neighbours end up with similar vectors."
 section = "learn-by-predicting-neighbours"
 context = "natural-language-processing"
 example = "skipgram-step"
@@ -485,7 +485,7 @@ computed-from = ["vocabulary"]
 id = "logistic-function"
 term = "logistic function"
 aliases = ["sigmoid"]
-definition = "the logistic function, σ(s) = 1 / (1 + e⁻ˢ), which turns a score into a probability"
+definition = "The logistic function, or sigmoid, turns any number into one between 0 and 1, so that a score can be read as a probability: 0 gives one half, large positive numbers give nearly 1 and large negative ones nearly 0."
 formula = "σ(s) = 1 / (1 + e⁻ˢ)"
 section = "learn-by-predicting-neighbours"
 context = "artificial-intelligence"
@@ -519,7 +519,7 @@ computed-from = ["embedding"]
 [[concepts]]
 id = "neural-language-model"
 term = "neural language model"
-definition = "A neural language model reads the previous tokens as vectors, combines them with learned arithmetic, and produces a probability for every token in the vocabulary."
+definition = "A neural language model is a language model built as a neural network: it turns the text so far into vectors, lists of numbers, and combines them, using weights learned in training, into a probability for every token that could come next."
 section = "a-neural-language-model"
 context = "natural-language-processing"
 
@@ -565,7 +565,7 @@ part-of = ["natural-language-processing/neural-language-model"]
 [[concepts]]
 id = "tanh"
 term = "tanh"
-definition = "tanh, a function that squashes any number into the range from −1 to 1"
+definition = "Tanh, the hyperbolic tangent, is a function that squashes any number into the range from −1 to 1, leaving those near 0 almost unchanged. It gives a layer of a neural network its curve, without which the layer could combine its inputs only as weighted sums."
 section = "predict-from-a-window"
 context = "deep-learning"
 example = "window-model-by-hand"
@@ -601,7 +601,7 @@ computed-from = ["output-layer"]
 [[concepts]]
 id = "softmax"
 term = "softmax"
-definition = "Softmax exponentiates every logit and divides by the sum, so the results are positive and sum to one, and a higher score means a higher probability"
+definition = "Softmax is a function that turns a list of scores into probabilities: it raises e to each score and divides by the total, so the results are positive and sum to one. A higher score always gets a higher probability."
 formula = "P(token i) = exp(zᵢ) / Σⱼ exp(zⱼ)"
 section = "predict-from-a-window"
 context = "deep-learning"
@@ -640,7 +640,7 @@ computed-from = ["natural-language-processing/surprise", "natural-language-proce
 [[concepts]]
 id = "gradient"
 term = "gradient"
-definition = "To lower the loss, each weight needs a gradient: how much the loss would change if that weight changed a little, written ∂L/∂w."
+definition = "A gradient, in training a model, is the rate at which the loss, the measure of the model's error, changes as each of its weights changes. A small enough step against it makes the loss smaller."
 section = "compute-gradients"
 context = "deep-learning"
 example = "gradients-by-hand"
@@ -651,7 +651,7 @@ prerequisite-of = ["backpropagation", "gradient-descent"]
 [[concepts]]
 id = "backpropagation"
 term = "backpropagation"
-definition = "Backpropagation computes all the gradients at once, by applying the chain rule of calculus backwards through the forward pass"
+definition = "Backpropagation is a way to compute a neural network's gradient, the rate at which its error changes with each weight, in one pass. It applies the chain rule of calculus backwards, from the error through each layer to the first."
 section = "compute-gradients"
 context = "deep-learning"
 example = "gradients-by-hand"
@@ -703,7 +703,7 @@ broader = ["gradient-descent"]
 [[concepts]]
 id = "overfitting"
 term = "overfitting"
-definition = "A validation perplexity that turns up while training perplexity keeps falling is the sign of overfitting: the model fits its training text, noise included, so closely that it does worse on new text."
+definition = "Overfitting is when a model fits its training data so closely, noise included, that it does worse on new data. The usual sign is a score that keeps improving on the training data while it gets worse on data held back."
 section = "stop-at-the-best-epoch"
 context = "artificial-intelligence"
 example = "training-curve"
@@ -729,7 +729,7 @@ measured-from = ["artificial-intelligence/validation-split"]
 [[concepts]]
 id = "epoch"
 term = "epoch"
-definition = "epoch, one full pass over the training text"
+definition = "An epoch is one full pass over the training data, in which the model learns from every example once. Training can run for many, with the model scored after each to see whether it's still improving."
 section = "stop-at-the-best-epoch"
 context = "deep-learning"
 example = "training-curve"
@@ -740,7 +740,7 @@ prerequisite-of = ["early-stopping"]
 [[concepts]]
 id = "regularization"
 term = "regularization"
-definition = "regularization, which is anything in training that discourages memorizing"
+definition = "Regularization is anything added to training that discourages a model from memorizing its training data, so that it does better on new data. Weight decay, which shrinks the model's weights a little at each step, is one form."
 section = "stop-at-the-best-epoch"
 context = "artificial-intelligence"
 wikidata = "Q2061913"
@@ -823,7 +823,7 @@ part-of = ["attention"]
 [[concepts]]
 id = "multi-head-attention"
 term = "multi-head attention"
-definition = "Multi-head attention runs several attention computations, called heads, side by side, each with its own query, key and value matrices, and each in a share of the vector's numbers"
+definition = "Multi-head attention runs attention, the step that lets each token in a text draw on others, as several computations side by side, called heads. The model can then look for several things at once, and the heads' outputs are joined and mixed into one."
 section = "several-heads"
 context = "deep-learning"
 example = "attention-heads"
@@ -846,7 +846,7 @@ part-of = ["multi-head-attention"]
 [[concepts]]
 id = "output-projection"
 term = "output projection"
-definition = "The heads' outputs are joined side by side and mixed back together by one more learned matrix, the output projection"
+definition = "The output projection, in multi-head attention, is a learned matrix that combines the outputs of the heads, the attention computations run side by side, into one vector per token. Without it, what each head found would stay in its own part of the vector."
 section = "several-heads"
 context = "deep-learning"
 example = "attention-heads"
@@ -879,7 +879,7 @@ example = "previous-token-heads"
 id = "attention-sink"
 term = "attention sink"
 aliases = ["attention sinks"]
-definition = "Xiao and colleagues found that language models put large weights on the first tokens of a text whatever they are, calling them attention sinks (Xiao et al., 2024)."
+definition = "An attention sink is a token, usually one of the first in a text, that draws a large share of a language model's attention whichever token it is. Attention weights must sum to one, so when nothing in the text is useful, the weight has to go somewhere."
 section = "reach-past-the-window"
 context = "large-language-models"
 example = "attention-reaches-back"
@@ -927,7 +927,7 @@ computed-from = ["natural-language-processing/embedding"]
 [[concepts]]
 id = "vector-length"
 term = "vector length"
-definition = "A vector's length here is the square root of the sum of its squared numbers"
+definition = "A vector's length is a measure of its size, not of how many numbers it holds: the square root of the sum of its squared numbers. The vector (3, 4), for example, has length 5."
 section = "add-to-the-residual-stream"
 context = "artificial-intelligence"
 example = "residual-stream"
@@ -958,7 +958,7 @@ wikidata = "Q121322460"
 [[concepts]]
 id = "rmsnorm"
 term = "RMSNorm"
-definition = "RMSNorm drops the mean: it divides each vector by its root mean square, the square root of the average of its squared numbers, and multiplies each dimension by a learned gain"
+definition = "RMSNorm is a step in a neural network that keeps each vector at a steady size: it divides the vector by the root mean square of its numbers, then multiplies each number by a factor learned in training. Unlike layer normalization, it doesn't subtract the mean first."
 formula = "RMSNorm(x) = x / √(mean(x²) + ε) · g"
 section = "normalize-before-each-part"
 context = "deep-learning"
@@ -971,7 +971,7 @@ contrasts-with = ["layer-normalization"]
 [[concepts]]
 id = "root-mean-square"
 term = "root mean square"
-definition = "root mean square, the square root of the average of its squared numbers"
+definition = "The root mean square of a list of numbers is the square root of the average of their squares. It measures their typical size, whatever their signs: for 3 and −4, it's about 3.5."
 section = "normalize-before-each-part"
 context = "artificial-intelligence"
 example = "rms-norm-by-hand"
@@ -1035,7 +1035,7 @@ part-of = ["transformer-block"]
 id = "weight-tying"
 term = "weight tying"
 aliases = ["tied embeddings"]
-definition = "weight tying: the output layer reuses the embedding table, turned on its side, instead of learning a matrix of its own."
+definition = "Weight tying, in a language model, is using one matrix for two jobs: the table that turns tokens into vectors also serves as the output layer, which scores every possible next token. It saves the weights that a separate output layer would need."
 section = "tie-the-output"
 context = "deep-learning"
 
@@ -1045,7 +1045,7 @@ computed-from = ["embedding-table"]
 [[concepts]]
 id = "ablation"
 term = "ablation"
-definition = "Leaving a part out allows a simple experiment, called an ablation: remove one part, and measure what the model loses."
+definition = "An ablation is an experiment that removes or adds one part of a system at a time, keeps everything else the same, and measures how the score changes. The change shows what that part contributes beside the parts that stay."
 section = "leave-out-a-block"
 context = "artificial-intelligence"
 example = "skip-a-block"
@@ -1168,7 +1168,7 @@ part-of = ["schedule"]
 [[concepts]]
 id = "decoding"
 term = "decoding"
-definition = "Turning a model's probabilities into text, one chosen token at a time, is called decoding"
+definition = "Decoding, for a language model, is choosing each next token from the probabilities that the model gives. The rule used, such as always taking the likeliest token or drawing one at random, shapes how the text reads even though the model stays the same."
 section = "choosing-the-next-token"
 context = "large-language-models"
 
@@ -1180,11 +1180,11 @@ computed-from = ["natural-language-processing/language-model"]
 id = "greedy-decoding"
 term = "greedy decoding"
 aliases = ["greedy"]
-definition = "The simplest decoder is greedy: at every step, take the single likeliest token."
+definition = "Greedy decoding is a way of generating text from a language model: at each step it takes the single most likely next token instead of sampling. On one machine, the same prompt then nearly always gives the same output, at the cost of variety."
 section = "choose-the-likeliest-token"
 context = "large-language-models"
 example = "greedy-description"
-agrees = [{ book = "small-open-models", definition = "greedy decoding, which takes the most likely token at each step" }]
+agrees = [{ book = "small-open-models", definition = "Greedy decoding is a way of generating text from a language model: at each step it takes the single most likely next token instead of sampling. On one machine, the same prompt then nearly always gives the same output, at the cost of variety." }]
 
 [concepts.relations]
 contrasts-with = ["sampling"]
@@ -1205,11 +1205,11 @@ contrasts-with = ["greedy-decoding"]
 [[concepts]]
 id = "total-log-probability"
 term = "total log-probability"
-definition = "total log-probability, the sum of the logarithms of a text's token probabilities, where higher means likelier"
+definition = "Total log-probability is a score of how likely a language model finds a whole text: the sum of the logarithms of the probabilities it gave each token. Higher, closer to zero, is likelier, and longer texts tend to score lower, because every token adds a negative number."
 section = "search-for-the-likeliest-text"
 context = "large-language-models"
 example = "beam-search"
-agrees = [{ book = "small-open-models", definition = "the log-probability of the answer, which is the sum of the answer's token log-probabilities" }]
+agrees = [{ book = "small-open-models", definition = "An answer log-probability is the logarithm of the probability that a language model gives its whole answer: the sum of the log-probabilities of the answer's tokens. It is never above zero, and the closer to zero, the more probable the model found the answer." }]
 
 [concepts.relations]
 prerequisite-of = ["beam-search"]
@@ -1228,7 +1228,7 @@ part-of = ["natural-language-processing/generation"]
 [[concepts]]
 id = "temperature"
 term = "temperature"
-definition = "Before sampling, the distribution can be made sharper or flatter with a temperature, T: divide every logit by T before the softmax."
+definition = "Temperature, in sampling text from a language model, is the number that divides every token's score before the scores become probabilities. Below 1, the likeliest tokens gain probability and the text is more predictable; above 1, unlikely tokens gain it and the text is more varied."
 formula = "P(token i) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)"
 section = "sample-with-a-temperature"
 context = "large-language-models"
@@ -1241,7 +1241,7 @@ part-of = ["sampling"]
 id = "top-k"
 term = "top-k"
 aliases = ["top-k sampling"]
-definition = "Top-k keeps only the k likeliest tokens and renormalizes their probabilities to sum to one"
+definition = "Top-k is a way to draw a language model's next token at random from only the k likeliest, with their probabilities scaled up to sum to one. It rules out every less likely token, and k stays the same however sure the model is."
 section = "sample-and-cut-the-tail"
 context = "large-language-models"
 example = "sample-descriptions"
@@ -1250,7 +1250,7 @@ example = "sample-descriptions"
 id = "top-p"
 term = "top-p"
 aliases = ["nucleus sampling", "top-p sampling"]
-definition = "Top-p, also called nucleus sampling, keeps the smallest set of likeliest tokens whose probabilities reach at least p"
+definition = "Top-p, also called nucleus sampling, draws a language model's next token at random from the smallest set of likeliest tokens whose probabilities add up to at least p. The set shrinks when the model is confident of what comes next, and grows when it isn't."
 section = "sample-and-cut-the-tail"
 context = "large-language-models"
 example = "sample-descriptions"
@@ -1272,7 +1272,7 @@ measured-from = ["natural-language-processing/generation"]
 [[concepts]]
 id = "repetition-penalty"
 term = "repetition penalty"
-definition = "Keskar and colleagues proposed a repetition penalty: divide the logit of every token already generated by a factor θ above 1, so that, where the logit is positive, it becomes less likely"
+definition = "A repetition penalty is a setting that makes a language model less likely to repeat itself while it writes: before each new token is chosen, the scores of the tokens already in the text are lowered."
 section = "penalize-repetition"
 context = "large-language-models"
 example = "repetition-penalty-by-hand"
@@ -1368,7 +1368,7 @@ computed-from = ["large-language-models/total-log-probability"]
 id = "instruction-tuning"
 term = "instruction tuning"
 aliases = ["supervised fine-tuning", "instruction-tuned"]
-definition = "Instruction tuning, or supervised fine-tuning, continues training a model on examples of requests paired with good responses, so that predicting the next token of such a pair means answering the request."
+definition = "Instruction tuning, a form of supervised fine-tuning, is further training of a language model on requests paired with good responses. It teaches the model to answer a request instead of only continuing the text."
 section = "from-predicting-to-following"
 context = "large-language-models"
 
@@ -1378,7 +1378,7 @@ prerequisite-of = ["preference-tuning", "reference-model", "smollm2-360m-instruc
 [[concepts]]
 id = "preference-tuning"
 term = "preference tuning"
-definition = "Preference tuning then trains a model to prefer the better of two responses to the same request."
+definition = "Preference tuning is further training that teaches a language model to favour the better of two responses to the same request, as judged by people or by another model. It usually comes after instruction tuning, which teaches the model to answer requests at all."
 section = "from-predicting-to-following"
 context = "large-language-models"
 
@@ -1386,7 +1386,7 @@ context = "large-language-models"
 id = "direct-preference-optimization"
 term = "Direct Preference Optimization"
 aliases = ["DPO"]
-definition = "Direct Preference Optimization, DPO, does preference tuning without a reward model, with a simple loss on the preference pairs themselves"
+definition = "Direct Preference Optimization, or DPO, is a method of preference tuning, which trains a language model to favour the better of two responses. It learns from the pairs of responses directly, with no separate reward model trained to score them."
 section = "from-predicting-to-following"
 context = "large-language-models"
 
@@ -1430,7 +1430,7 @@ example = "dpo-loss-by-hand"
 [[concepts]]
 id = "chat-template"
 term = "chat template"
-definition = "A tuned model's chat template is the layout it learned: special tokens that mark where a system message, instructions placed before the user's request, the request itself and the model's reply begin and end."
+definition = "A chat template is the text layout that a chat model was trained on: special tokens that mark where each system, user and assistant message begins and ends. Prompts that don't follow it tend to get worse replies."
 section = "format-the-request"
 context = "large-language-models"
 example = "chat-template"
@@ -1438,7 +1438,7 @@ example = "chat-template"
 [[concepts]]
 id = "system-message"
 term = "system message"
-definition = "a system message, instructions placed before the user's request"
+definition = "A system message is a set of instructions placed before the user's request in a chat model's prompt, such as the role to play or the tone to take. The model reads it with every request, so it can change any reply."
 section = "format-the-request"
 context = "large-language-models"
 example = "chat-template"
@@ -1492,7 +1492,7 @@ example = "made-up-materials"
 id = "calibrated"
 term = "calibrated"
 aliases = ["calibration"]
-definition = "A model whose confidence matches how often it's right is calibrated"
+definition = "A calibrated model is one whose stated probabilities match what happens: of the cases it gives a 70% chance, about 70% turn out true. A model can rank cases well and still be badly calibrated."
 section = "check-confidence"
 context = "artificial-intelligence"
 example = "answer-confidence"
@@ -1526,7 +1526,7 @@ contrasts-with = ["instruction-tuning"]
 [[concepts]]
 id = "full-fine-tuning"
 term = "full fine-tuning"
-definition = "Full fine-tuning updates every weight, which for a model of hundreds of millions of parameters takes time and memory."
+definition = "Full fine-tuning is further training of an already trained model in which every weight may change. It needs far more memory than methods such as LoRA, which train a small add-on and leave the original weights alone."
 section = "adapt-a-model"
 context = "large-language-models"
 example = "lora-parameters"

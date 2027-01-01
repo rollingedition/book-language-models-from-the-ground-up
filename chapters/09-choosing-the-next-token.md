@@ -6,13 +6,13 @@ chapter_id: choosing-the-next-token
 
 By the end of this chapter you can turn a language model's probabilities into text, and choose how: always the likeliest token, the likeliest whole text by beam search, or a sample shaped by a temperature, a top-k or top-p cut, a repetition penalty and a minimum length. You'll measure what each choice does to the text, and learn which failures no choice of setting can fix.
 
-A language model gives a probability for every possible next token; it doesn't write. To write, something has to choose one token, append it, ask for the next probabilities, and repeat until the model predicts the end marker, `</s>`. Turning a model's probabilities into text, one chosen token at a time, is called **decoding**, and it decides much of what the text reads like, with the model unchanged.
+A language model gives a probability for every possible next token; it doesn't write. To write, something has to choose one token, append it, ask for the next probabilities, and repeat until the model predicts the end marker, `</s>`. **Decoding**, for a language model, is choosing each next token from the probabilities that the model gives. The rule used, such as always taking the likeliest token or drawing one at random, shapes how the text reads even though the model stays the same.
 
 The store has a reason to write: of the furniture and home goods in its validation split, {{out:greedy-description:validation products with no description}} of {{out:greedy-description:validation products}} products have no description, and so do {{out:greedy-description:training products with no description}} of its training products. The store's model, the transformer that [chapter 8](#training-a-small-model) trained and measured, learned descriptions from the store's own text, so it can draft one from a product's name: start the text with the name and `<sep>`, as every training text was laid out, and let the model continue. This chapter does that with greedy decoding, beam search and sampling, using the book's shared module `lib.decoding`, built in NumPy on `lib.transformer`. Then it measures what each method writes against the store's real descriptions, and fixes two failures that the measurements expose: repetition, and descriptions that come out empty.
 
 ## Choose the likeliest token {#choose-the-likeliest-token}
 
-The simplest decoder is **greedy**: at every step, take the single likeliest token. It needs no randomness, so it always writes the same text for the same start, and each step costs one [forward pass](#tie-the-output) of the model. The text it writes is, token by token, the model's best guess.
+The simplest decoder needs no randomness. **Greedy** decoding is a way of generating text from a language model: at each step it takes the single most likely next token instead of [sampling](#sample-with-a-temperature). On one machine, the same prompt then nearly always gives the same output, at the cost of variety. Each step costs one [forward pass](#tie-the-output) of the model. The text that greedy decoding writes is, token by token, the model's best guess.
 
 A product with no description is the store's need, so start with one: `front porch welcome sign wall décor`, decoded greedily for up to {{out:greedy-description:longest description, in tokens}} tokens. Then take a second product, `5 light light bulb`, and print the probability that its description is empty:
 
@@ -26,7 +26,9 @@ The greedy description also says the sign is `made of natural wood`, which nothi
 
 ## Search for the likeliest text {#search-for-the-likeliest-text}
 
-[Greedy decoding](#choose-the-likeliest-token) picks the likeliest token at each step, which isn't the same as the likeliest text: a slightly less likely first word can lead to much likelier words after it. **Beam search** is a way to generate text that keeps the k most likely partial texts at every step, instead of only one, and extends each of them. It can find a likelier whole text than always taking the likeliest next token. The texts it keeps are the beam, and each is scored by its **total log-probability**, the sum of the logarithms of a text's token probabilities, where higher means likelier. At each step it extends every text in the beam by its k likeliest next tokens, and keeps the best k of the results. A text that reaches the end marker is finished and stays in the running. The heart of `lib.decoding.beam` is the line that scores each extension:
+[Greedy decoding](#choose-the-likeliest-token) picks the likeliest token at each step, which isn't the same as the likeliest text: a slightly less likely first word can lead to much likelier words after it. **Beam search** is a way to generate text that keeps the k most likely partial texts at every step, instead of only one, and extends each of them. It can find a likelier whole text than always taking the likeliest next token. The texts it keeps are the beam. At each step it extends every text in the beam by its k likeliest next tokens, and keeps the best k of the results. A text that reaches the end marker is finished and stays in the running.
+
+Finding the best k takes a score for each text. **Total log-probability** is a score of how likely a language model finds a whole text: the sum of the logarithms of the probabilities it gave each token. Higher, closer to zero, is likelier, and longer texts tend to score lower, because every token adds a negative number. The heart of `lib.decoding.beam` is the line that scores each extension:
 
 ```python
             candidates += [(score + log_p[token], written + [int(token)]) for token in np.argsort(-log_p, kind="stable")[:width]]
@@ -44,11 +46,13 @@ The likeliest description overall is empty. Ending at once has a probability of 
 
 ## Sample, with a temperature {#sample-with-a-temperature}
 
-Greedy decoding and beam search use only the top of the distribution. **Sampling** is generating text by drawing each next token at random, in proportion to the probability the model gives it, instead of always taking the likeliest. A token with probability 0.2 is chosen about one time in five. So sampling uses all of the distribution, and it's how [chapter 1](#predicting-the-next-word) generated names. Before sampling, the distribution can be made sharper or flatter with a **temperature**, T: divide every logit by T before the softmax. In symbols, with zᵢ the logit of token i, as in [chapter 5](#predict-from-a-window):
+Greedy decoding and beam search use only the top of the distribution. **Sampling** is generating text by drawing each next token at random, in proportion to the probability the model gives it, instead of always taking the likeliest. A token with probability 0.2 is chosen about one time in five. So sampling uses all of the distribution, and it's how [chapter 1](#predicting-the-next-word) generated names.
+
+Before sampling, the distribution itself can be changed. **Temperature**, in sampling text from a language model, is the number that divides every token's score before the scores become probabilities. Below 1, the likeliest tokens gain probability and the text is more predictable; above 1, unlikely tokens gain it and the text is more varied. Here the scores are the logits, and softmax turns them into probabilities, as in [chapter 5](#predict-from-a-window). With a temperature T, and zᵢ the logit of token i:
 
 P(token i) = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)
 
-A temperature below 1 sharpens the distribution, giving more of the probability to the likeliest tokens; above 1, it flattens it, giving more to unlikely ones. A temperature near 0 approaches greedy decoding, and a temperature of 1 leaves the model's probabilities as they are. Dividing by T keeps the order of the tokens; it only changes how far apart their probabilities are.
+So a temperature below 1 sharpens the distribution, and one above 1 flattens it. A temperature near 0 approaches greedy decoding, and a temperature of 1 leaves the model's probabilities as they are. Dividing by T keeps the order of the tokens; it only changes how far apart their probabilities are.
 
 To see what temperature does to one real choice, stop the greedy description early and read the next token's distribution at three temperatures. For each one, the example prints the three likeliest tokens, how many cover 90% of the probability, and how much falls outside temperature 1's 90% cover.
 
@@ -76,7 +80,11 @@ In the figure, the line for 0.5 falls steeply, from {{out:figure-temperature-fla
 
 ## Sample, and cut the tail {#sample-and-cut-the-tail}
 
-Lowering the temperature shrinks the tail but never removes it. Two methods remove it directly, before sampling. **Top-k** keeps only the k likeliest tokens and renormalizes their probabilities to sum to one ([Fan et al., 2018](https://arxiv.org/abs/1805.04833)). **Top-p**, also called nucleus sampling, keeps the smallest set of likeliest tokens whose probabilities reach at least p ([Holtzman et al., 2020](https://arxiv.org/abs/1904.09751), equation 2). Both are options of `lib.decoding.truncate`, whose core is three steps: sort the tokens, add up their probabilities in that order, and find where the sum reaches p:
+Lowering the temperature shrinks the tail but never removes it. Two methods remove it directly, before sampling: top-k ([Fan et al., 2018](https://arxiv.org/abs/1805.04833)) and top-p ([Holtzman et al., 2020](https://arxiv.org/abs/1904.09751), equation 2).
+
+**Top-k** is a way to draw a language model's next token at random from only the k likeliest, with their probabilities scaled up to sum to one. It rules out every less likely token, and k stays the same however sure the model is.
+
+**Top-p**, also called nucleus sampling, draws a language model's next token at random from the smallest set of likeliest tokens whose probabilities add up to at least p. The set shrinks when the model is confident of what comes next, and grows when it isn't. Both are options of `lib.decoding.truncate`, whose core is three steps: sort the tokens, add up their probabilities in that order, and find where the sum reaches p:
 
 ```python
     order = np.argsort(-probabilities, kind="stable")
@@ -84,7 +92,7 @@ Lowering the temperature shrinks the tail but never removes it. Two methods remo
         keep = int(np.searchsorted(np.cumsum(probabilities[order]), top_p)) + 1
 ```
 
-Top-p adapts to the model's confidence, where top-k doesn't. At the point in the [previous section's example](#sample-with-a-temperature) where the model was unsure of the next word, it took {{out:temperature-by-hand:temperature 1.0, tokens needed to cover 90% of the probability}} tokens to cover 90% of the probability, so top-p 0.9 would keep that many, while top-k 20 would keep only 20. After a word that the model predicts with near certainty, top-p keeps one or two tokens and top-k still keeps 20, most of them wrong. Holtzman and colleagues argued for top-p on exactly this ground: a fixed k is "sub-optimal across varying contexts".
+The difference shows in this chapter's own text. At the point in the [previous section's example](#sample-with-a-temperature) where the model was unsure of the next word, it took {{out:temperature-by-hand:temperature 1.0, tokens needed to cover 90% of the probability}} tokens to cover 90% of the probability, so top-p 0.9 would keep that many, while top-k 20 would keep only 20. After a word that the model predicts with near certainty, top-p keeps one or two tokens and top-k still keeps 20, most of them wrong. Holtzman and colleagues argued for top-p on exactly this ground: a fixed k is "sub-optimal across varying contexts".
 
 Four samplers, each from the same random seed, write the welcome sign's description up to {{out:sample-descriptions:longest description, in tokens}} tokens: sampling at temperature 1, sampling at 0.7, top-k with k = 20, and top-p with p = 0.9. Then the example replays the temperature-1 sample, listing the tokens drawn from outside each step's 90% nucleus, which top-p 0.9 would have cut.
 
@@ -120,7 +128,7 @@ What the measures can't say is whether a description is true. A description can 
 
 ## Penalize repetition {#penalize-repetition}
 
-[Greedy decoding's](#choose-the-likeliest-token) loops can also be fixed without sampling. Keskar and colleagues proposed a **repetition penalty**: divide the logit of every token already generated by a factor θ above 1, so that, where the logit is positive, it becomes less likely ([Keskar et al., 2019](https://arxiv.org/abs/1909.05858), section 4.1). Dividing a negative logit would raise it, so implementations multiply negative logits by θ, as `lib.decoding.penalize` does, so the token becomes less likely either way. Keskar and colleagues found a factor around 1.2 balanced avoiding repetition against writing sensibly.
+[Greedy decoding's](#choose-the-likeliest-token) loops can also be fixed without sampling. A **repetition penalty** is a setting that makes a language model less likely to repeat itself while it writes: before each new token is chosen, the scores of the tokens already in the text are lowered. Keskar and colleagues, who proposed it, divide the logit of every token already generated by a factor θ above 1, so that, where the logit is positive, it becomes less likely ([Keskar et al., 2019](https://arxiv.org/abs/1909.05858), section 4.1). Dividing a negative logit would raise it, so implementations multiply negative logits by θ, as `lib.decoding.penalize` does, so the token becomes less likely either way. Keskar and colleagues found a factor around 1.2 balanced avoiding repetition against writing sensibly.
 
 Go back to where the [greedy description](#choose-the-likeliest-token) was about to write `distressed` a second time. Apply the penalty by hand to the next token's logits, check the result against `lib.decoding.penalize`, and compare the probabilities before and after. Then write it greedily with the penalty, to see whether the loop goes:
 

@@ -12,7 +12,9 @@ Every method here is tried where the store, an online furniture and home-goods s
 
 ## Longer contexts fit the training text better {#longer-contexts-fit-training}
 
-An **n-gram model** predicts each token from the n − 1 tokens before it: a [bigram](#count-word-pairs) model (n = 2) from one, a trigram model (n = 3) from two, and so on. The tokens before the one being predicted are its **context**. More context should mean better predictions: after `patio bar`, the next token is far more predictable than after `bar` alone. Counting works exactly as in [chapter 1](#predicting-the-next-word), except that the counts are now of a context of n − 1 tokens followed by a token, and each text is padded with n − 1 start markers, so even its first token has a full context.
+An **n-gram model** is a language model that predicts each token, a word or piece of a word, from the n − 1 tokens before it. It does so from counts of how often each run of n tokens, an n-gram, occurred in its training text. A [bigram](#count-word-pairs) model (n = 2) looks back one token, a trigram model (n = 3) two, and so on.
+
+Raising n gives the model more to go on. **Context**, for a language model, is the text before the token being predicted, as far back as the model can see. A longer context can help: after `salt and`, the next word is far easier to guess than after `and` alone. Counting works exactly as in [chapter 1](#predicting-the-next-word), except that the counts are now of a context of n − 1 tokens followed by a token, and each text is padded with n − 1 start markers, so even its first token has a full context.
 
 Scored on the names they were counted from, with no smoothing, the orders show what a model does with text it has already memorized:
 
@@ -128,7 +130,7 @@ The `outdoor bar` line is the limit of counting in miniature. The model has seen
 
 ## The baseline every later model is measured against {#the-baseline}
 
-Every chapter from here on builds a model that learns, not one that counts, and each claims to predict the store's text better. A claim like that needs a **baseline**, a fixed yardstick: one model, one text, one tokenizer and one measure that every later model is compared against. A baseline should be the strongest simple model available, so that beating it means something.
+Every chapter from here on builds a model that learns, not one that counts, and each claims to predict the store's text better. A claim like that needs something to beat. A **baseline** is a simple method, or the system already in use, scored on the same data with the same measure as anything new. The comparison shows how much the new one adds. In this book it's a fixed yardstick: one model, one text, one tokenizer and one measure that every later model is compared against. A baseline should be the strongest simple model available, so that beating it means something.
 
 The baseline for this book is the 4-gram Kneser-Ney model of this chapter, scored on the store's validation names with the store's tokenizer. Its validation perplexity is {{out:kneser-ney-by-order:4-gram validation perplexity}} per token, from the [Kneser-Ney example](#smooth-with-kneser-ney). The 5-gram model is worse, at {{out:kneser-ney-by-order:5-gram validation perplexity}}, and holds more counts, so the 4-gram is the baseline: the best of this chapter's counted models on the store's names. A stronger counted baseline exists, modified Kneser-Ney, and the book doesn't use it, for the reason the [Kneser-Ney section](#smooth-with-kneser-ney) gives.
 

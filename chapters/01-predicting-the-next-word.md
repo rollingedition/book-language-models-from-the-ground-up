@@ -8,7 +8,7 @@ By the end of this chapter you can build a complete language model from a store'
 
 Throughout the book, one case study recurs: an online furniture and home-goods store, which we call the store. Its search box needs autocomplete, so that a shopper who types `coffee` sees `table` offered as the next word, and its short product descriptions need writing and checking. Both are problems of predicting the next word, and the store has the text to learn them from: the names and descriptions of every product in its catalog.
 
-A **language model** is a program that assigns a probability to every word that could come next, given the words so far. That one ability covers a lot. Suggesting how to finish a search query means picking a likely next word. Writing a sentence means picking a next word, adding it, and picking again. A model that predicts well has learned something about the text it was trained on, so how well it predicts is how you measure it. The large language models behind chat assistants do the same thing at a vastly larger scale: given the text so far, they assign a probability to each possible next piece of text. This book builds that machinery one part at a time, small enough to run on a laptop, so you can see what each part does.
+A **language model** is a program that assigns a probability to every word, or piece of a word, that could come next, given the words so far. That one ability covers a lot. Suggesting how to finish a search query means picking a likely next word. Writing a sentence means picking a next word, adding it, and picking again. A model that predicts well has learned something about the text it was trained on, so how well it predicts is how you measure it. The large language models behind chat assistants do the same thing at a vastly larger scale: given the text so far, they assign a probability to each possible next piece of text. This book builds that machinery one part at a time, small enough to run on a laptop, so you can see what each part does.
 
 In this chapter you count which word follows which in the product names, turn the counts into probabilities, and put them to work. The model you build here has a serious flaw, and the chapter ends by measuring it.
 
@@ -108,7 +108,7 @@ Generated names make a model's limits visible in a way a number can't, which mak
 
 A language model is good when it gives high probability to the text that actually occurs. That suggests a score: run the model over real text, and see how much probability it gave to each word that came next. The standard way to summarize this is perplexity, and this book uses it to compare every model it builds.
 
-Start from one pair. If the model gave the actual next word probability p, its **surprise** at that word is −log p: zero when it was certain (p = 1) and larger the less it expected the word.
+Start from one pair. **Surprise**, for a language model, measures how unexpected a word was to it: the negative logarithm of the probability that it gave the word. It's zero when the model was certain of the word, and grows as that probability falls. If the model gave the actual next word probability p, its surprise at that word is −log p, which is 0 when p = 1.
 
 Surprise scores one word, and a whole text needs an average. **Cross-entropy** is a measure of how badly a model predicts a text: the average, over the words or pieces of words in it, of the negative logarithm of the probability the model gave each one. Lower is better, and language models are trained to reduce it. It is the average surprise, written with N as the number of predicted words:
 
@@ -136,7 +136,7 @@ The validation perplexity is infinite: the example prints {{out:perplexity-on-ne
 
 This is the flaw the [probabilities section](#counts-to-probabilities) warned about. Maximum likelihood gives every unseen pair probability zero, and in real text most new documents contain something unseen: a new product line, an unusual size, a familiar word in an unfamiliar place, such as `half-circle` after `wood`. More training text helps a little, but it can't solve the problem. Language keeps producing new combinations, so a model that calls every unseen combination impossible will always fail on new text.
 
-The fix is **smoothing**, which gives unseen pairs some probability by taking a little away from the pairs the model has seen.
+The fix is to leave no pair at zero. **Smoothing**, in a language model built from word counts, takes a little probability away from the word sequences seen in training and gives it to those that weren't. Without it, a single new combination of words gives a whole text a probability of zero. Here the sequences are pairs, and the pairs the model has seen give up a little for those it hasn't.
 
 **Working rule:** Never trust a language model that gives zero probability to anything; check for infinite or undefined perplexity on validation text before you compare models. When you see one, count the unseen pairs, as above, to know how much of the text the model can't handle.
 
@@ -146,7 +146,7 @@ The model in [unseen word pairs break the model](#unseen-pairs-break-the-model) 
 
 P(v | w) = (count(w v) + 1) / (count(w) + V)
 
-where V is the size of the [vocabulary](#words-leave-gaps), every word the model can predict. A word the training text doesn't contain at all is counted as one more vocabulary entry, `<unk>`, for unknown, so the probabilities still sum to one. No pair now has probability zero, so perplexity on new text is finite. The question is what it costs.
+where V is the size of the [vocabulary](#words-leave-gaps), every word the model can predict. One of its entries is for words the training text doesn't contain at all. `<unk>`, the unknown token, is a placeholder in a language model's vocabulary for every word or character that the vocabulary lacks. It lets the model give a new word some probability, but all new words look the same to it. Counting it in V keeps the probabilities summing to one. No pair now has probability zero, so perplexity on new text is finite. The question is what it costs.
 
 Two numbers show the cost, the probability of `table` after `coffee` and perplexity, under each model:
 
